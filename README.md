@@ -19,11 +19,18 @@ the bed. No text or numerals anywhere in the image.
 
 ## How it works
 
-`main.py` (Python standard library only) validates the shipped
-`entry.jpg` (whole JPEG, at most 1 MiB, at most 1024x1024) and writes
-it to `$MAKEFUN_OUTPUT_DIR/entry.png`, falling back to
-`/output/entry.png`. The output is deterministic: every run writes the
-same bytes.
+`main.py` (Python standard library only) first proves the shipped
+`entry.jpg` is one complete JPEG: it walks the marker segments,
+checks the single start-of-frame header (8-bit samples, 1-4
+components, neither edge over 1024 pixels), requires at least one
+scan, rejects trailing bytes after the end-of-image marker, and
+enforces the 1 MiB size gate, with a plain-language error and exit
+code 1 on any failure. It then writes the exact same bytes --
+nothing is re-encoded -- to `$MAKEFUN_OUTPUT_DIR/entry.png`
+(falling back to `/output/entry.png` when the variable is unset or
+blank) via a temporary file renamed into place, so the output is
+never half-written. The output is deterministic: every run writes
+the same bytes.
 
 ## Run it
 
